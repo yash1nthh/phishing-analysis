@@ -1,0 +1,189 @@
+# 🛡️ Phishing Incident Response Playbook (SOC Simulation)
+
+## 📌 Objective
+
+This playbook outlines the step-by-step process for detecting, analyzing, and responding to phishing email incidents using Splunk SIEM.
+
+---
+
+## 🚨 1. Alert Trigger
+
+* A phishing alert is generated in Splunk based on:
+
+  * Suspicious sender domain
+  * Malicious attachment (e.g., .xlsm, .html)
+  * Urgent or phishing-related subject
+  * SPF/DKIM/DMARC failure
+  * High-risk score detection
+
+---
+
+## 🔍 2. Initial Triage
+
+* Review alert details:
+
+  * Sender email address
+  * Recipient(s)
+  * Subject line
+  * Attachment name/type
+  * URL (if present)
+
+* Validate whether the alert is:
+
+  * True Positive
+  * False Positive
+
+---
+
+## 🌐 3. Sender & Domain Analysis
+
+* Extract sender domain:
+
+  * Check for typosquatting (e.g., micr0soft, companny)
+* Verify:
+
+  * Domain reputation (lookup table / simulated threat intel)
+  * Known malicious indicators
+
+---
+
+## 🔐 4. Email Authentication Check
+
+Analyze authentication results:
+
+* SPF status
+* DKIM status
+* DMARC status
+
+### Indicators:
+
+* Any **fail** → potential spoofing
+* Multiple failures → high confidence phishing
+
+---
+
+## 🔗 5. IOC Extraction
+
+Extract Indicators of Compromise:
+
+* Sender domain
+* URLs
+* Attachment names/types
+* Source IP address
+
+---
+
+## 🧪 6. URL & Attachment Analysis
+
+* Identify:
+
+  * Suspicious domains (non-company)
+  * Lookalike login pages
+* Flag:
+
+  * Macro-enabled files (.xlsm)
+  * HTML attachments
+
+---
+
+## 👥 7. Impact Analysis
+
+* Identify affected users:
+
+```spl
+index=email_logs
+| stats values(recipient) by sender
+```
+
+* Determine:
+
+  * Number of users targeted
+  * Whether multiple emails were sent (campaign)
+
+---
+
+## 🎯 8. Campaign Detection
+
+* Check for bulk phishing:
+
+```spl
+index=email_logs
+| stats count by sender
+| where count > 5
+```
+
+* Identify patterns:
+
+  * Same subject
+  * Same sender targeting multiple users
+
+---
+
+## ⚠️ 9. Risk Assessment
+
+Assign severity:
+
+* **High Risk**
+
+  * Auth failures + malicious domain + attachment
+* **Medium Risk**
+
+  * Suspicious subject or URL
+* **Low Risk**
+
+  * Minor anomalies
+
+---
+
+## 🛠️ 10. Response Actions
+
+* Block malicious:
+
+  * Sender domain
+  * URLs
+  * IP addresses
+
+* Quarantine emails (simulated)
+
+* Notify affected users
+
+* Advise:
+
+  * Do not click links
+  * Report suspicious emails
+
+---
+
+## 📝 11. Documentation
+
+Record incident details:
+
+* Alert name
+* Time detected
+* Indicators found
+* Affected users
+* Actions taken
+* Final verdict
+
+---
+
+## 📊 12. Post-Incident Review
+
+* Improve detection rules
+* Update IOC lists
+* Tune alert thresholds
+* Add new patterns to monitoring
+
+---
+
+## 🎯 Outcome
+
+This playbook simulates a real SOC phishing investigation workflow, demonstrating:
+
+* Alert triage
+* Threat analysis
+* IOC extraction
+* Campaign detection
+* Incident response handling
+
+---

@@ -1,0 +1,10 @@
+host="mail_gateway" 
+| eval risk=0
+| eval risk=risk + if(match(sender,"micr0soft|companny|goog1e"),2,0)
+| eval risk=risk + if(match(subject,"Urgent|Password|Verify|Suspended"),1,0)
+| eval risk=risk + if(file_type="xlsm" OR file_type="html",2,0)
+| eval risk=risk + if(spf_status="fail",1,0)
+| eval risk=risk + if(dkim_status="fail",1,0)
+| eval risk=risk + if(dmarc_status="fail",1,0)
+| eval risk_level=case(risk>=5,"High", risk>=3,"Medium", true(),"Low")
+| table timestamp sender recipient subject risk risk_level
